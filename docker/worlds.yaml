@@ -1,0 +1,45 @@
+# Paper environments (Fig. 6), where they are in uav_simulator/worlds, and the paper's numbers.
+# local_map_size with visualize_global_map: false makes the explored-voxel topic cover the whole map (see explore.py).
+# time_s and length_m: Table II (HIRE). fig7_*: end of the HIRE and TARE mean curves, read from the image of Fig. 7.
+corridor:
+  file: corridor/corridor_static.world
+  time_s: 244.8
+  length_m: 192.8
+  fig7_end_s: 184
+  fig7_hire_m3: 612
+  fig7_tare_m3: 532
+  # The corridor ends at x = 40.6 m, outside the default 40 m x 40 m map centred on the start. The region is
+  # the inside of the walls: with a wider one the planner stays at the start, because it counts the unknown
+  # space behind the back wall, which is nearer than the camera's 0.5 m minimum and therefore never mapped.
+  overrides:
+    dynamic_map: {map_size: [90, 40, 3], visualize_global_map: false, local_map_size: [90, 12, 8]}
+    DEP: {global_region_min: [-0.4, -2.4, 0.7], global_region_max: [40.4, 2.4, 1.2]}
+office:
+  file: floorplan2/floorplan2_static.world
+  time_s: 310.8
+  length_m: 231.9
+  fig7_end_s: 305
+  fig7_hire_m3: 1203
+  fig7_tare_m3: 981
+  overrides:
+    dynamic_map: {visualize_global_map: false, local_map_size: [44, 44, 8]}
+maze:
+  file: floorplan1/floorplan1_static.world
+  time_s: 712.3
+  length_m: 427.4
+  fig7_end_s: 697
+  fig7_hire_m3: 2349
+  fig7_tare_m3: 1655
+  overrides:
+    dynamic_map: {visualize_global_map: false, local_map_size: [84, 44, 8]}
+# the authors' Office with five walking people; the paper gives no simulation numbers for it
+office_dynamic:
+  moving: true
+  file: floorplan2/floorplan2_dynamic_5.world
+  time_s: 310.8
+  length_m: 231.9
+  fig7_end_s: 305
+  fig7_hire_m3: 1203
+  fig7_tare_m3: 981
+  overrides:
+    dynamic_map: {visualize_global_map: false, local_map_size: [44, 44, 8]}
