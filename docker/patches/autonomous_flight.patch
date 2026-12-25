@@ -1,0 +1,12 @@
+diff --git a/include/autonomous_flight/simulation/flightBase.cpp b/include/autonomous_flight/simulation/flightBase.cpp
+index a54140a..d8fe164 100644
+--- a/include/autonomous_flight/simulation/flightBase.cpp
++++ b/include/autonomous_flight/simulation/flightBase.cpp
+@@ -89,6 +89,7 @@ namespace AutoFlight{
+ 		}
+ 		else{
+ 			double dt = (currTime - this->prevStateTime_).toSec();
++			if (dt <= 0.0) return; // two timer events can share one simulated time stamp
+ 			this->currAcc_ = (this->currVel_ - this->prevVel_)/dt;
+ 			this->prevVel_ = this->currVel_; 
+ 			this->prevStateTime_ = currTime;

@@ -1,0 +1,35 @@
+<!-- Headless version of uav_simulator/start.launch plus the nodes of autonomous_flight/dynamic_exploration.launch.
+     Left out: Gazebo client, keyboard panel, RViz and the image throttles for the authors' rosbag.
+     dynamic_exploration_node itself is started by explore.py, which presses ENTER for it. -->
+<launch>
+  <arg name="world"/>
+  <arg name="urdf"/>
+  <arg name="overrides"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="gui" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+  <param name="robot_description" textfile="$(arg urdf)"/>
+  <node pkg="topic_tools" type="throttle" name="gt_pose_throttle" args="messages /CERLAB/quadcopter/pose_raw 30 /CERLAB/quadcopter/pose"/>
+  <node pkg="topic_tools" type="throttle" name="gt_odom_throttle" args="messages /CERLAB/quadcopter/odom_raw 30 /CERLAB/quadcopter/odom"/>
+  <node name="spawn_gazebo_model" pkg="gazebo_ros" type="spawn_model" args="-urdf -param robot_description -model quadcopter -x 0 -y 0 -z 0.1 -Y 0"/>
+  <include file="$(find uav_simulator)/launch/setupTF.launch">
+    <arg name="pose_topic" value="/CERLAB/quadcopter/pose"/>
+  </include>
+
+  <remap from="/mavros/local_position/odom" to="/CERLAB/quadcopter/odom"/>
+  <remap from="/mavros/setpoint_raw/local" to="/CERLAB/quadcopter/cmd_acc"/>
+  <rosparam file="$(find tracking_controller)/cfg/controller_param.yaml" ns="controller"/>
+  <node pkg="tracking_controller" type="tracking_controller_node" name="tracking_controller_node"/>
+
+  <rosparam file="$(find autonomous_flight)/cfg/dynamic_inspection/fake_detector_param.yaml"/>
+  <rosparam file="$(find autonomous_flight)/cfg/dynamic_exploration/flight_base.yaml" ns="autonomous_flight"/>
+  <rosparam file="$(find autonomous_flight)/cfg/dynamic_exploration/exploration_param.yaml" ns="DEP"/>
+  <rosparam file="$(find autonomous_flight)/cfg/dynamic_exploration/planner_param.yaml"/>
+  <rosparam file="$(find autonomous_flight)/cfg/dynamic_exploration/dynamic_detector_param.yaml" ns="/onboard_detector"/>
+  <rosparam file="$(find autonomous_flight)/cfg/dynamic_exploration/mapping_param.yaml" ns="/dynamic_map"/>
+  <!-- loaded last: Table I settings and the larger map the 41 m corridor needs -->
+  <rosparam file="$(arg overrides)"/>
+</launch>

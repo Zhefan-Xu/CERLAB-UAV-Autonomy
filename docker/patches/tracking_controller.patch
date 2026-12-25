@@ -1,0 +1,13 @@
+diff --git a/include/tracking_controller/trackingController.cpp b/include/tracking_controller/trackingController.cpp
+index d2f2cd1..1bd51bf 100644
+--- a/include/tracking_controller/trackingController.cpp
++++ b/include/tracking_controller/trackingController.cpp
+@@ -448,7 +448,7 @@ namespace controller{
+ 			this->deltaVelError_ = Eigen::Vector3d (0.0, 0.0, 0.0); this->prevVelError_ = velocityError;
+ 			this->firstTime_ = false;
+ 		}
+-		else{
++		else if (this->deltaTime_ > 0.0){ // two timer events can share one simulated time stamp
+ 			this->deltaPosError_ = (positionError - this->prevPosError_)/this->deltaTime_; this->prevPosError_ = positionError;
+ 			this->deltaVelError_ = (velocityError - this->prevPosError_)/this->deltaTime_; this->prevVelError_ = velocityError;
+ 		}
